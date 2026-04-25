@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toma de decisiones en cirugía mucogingival — Stefanini et al. 2018</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#f4f3ef;min-height:100vh;padding:16px;color:#1a1a18;}
+  @keyframes fi{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .shell{max-width:580px;margin:0 auto;}
+
+  .hdr{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #ddd9cf;}
+  .hdr-icon{width:36px;height:36px;border-radius:8px;background:#1a6b4a;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .hdr-icon svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .hdr-t{font-size:16px;font-weight:600;color:#1a1a18;line-height:1.3;}
+  .hdr-s{font-size:12px;color:#888;margin-top:3px;line-height:1.5;}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .nbk{font-size:13px;background:none;border:none;cursor:pointer;color:#666;padding:6px 0;display:flex;align-items:center;gap:4px;}
+  .nbk:hover{color:#1a1a18;}
+  .nbk svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+  .dots{display:flex;gap:5px;align-items:center;}
+  .dot{width:6px;height:6px;border-radius:50%;background:#ccc;transition:all .2s;}
+  .dot.active{width:9px;height:9px;background:#1a6b4a;}
+  .dot.done{background:#999;}
+
+  .path{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+  .crumb{font-size:11px;padding:3px 9px;border-radius:99px;background:#e8e5de;color:#666;font-weight:500;}
+  .crumb.cur{background:#d4ede4;color:#1a6b4a;}
+
+  .note{font-size:13px;line-height:1.6;padding:10px 12px 10px 14px;border-radius:8px;background:#fff8e6;color:#7a5200;margin-bottom:10px;border-left:3px solid #f0b429;}
+  .note strong{font-weight:600;}
+
+  .card{background:#fff;border:1px solid #e0ddd6;border-radius:14px;padding:20px;animation:fi .2s ease;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+  .nbadge{font-size:11px;font-weight:600;color:#1a6b4a;background:#d4ede4;display:inline-block;padding:3px 10px;border-radius:5px;margin-bottom:12px;letter-spacing:.04em;}
+  .qtext{font-size:17px;font-weight:600;color:#1a1a18;line-height:1.5;margin-bottom:10px;}
+  .qinfo{font-size:13px;color:#555;line-height:1.7;padding:10px 12px;background:#f7f6f2;border-radius:8px;margin-bottom:16px;}
+
+  .choices{display:flex;flex-direction:column;gap:8px;}
+  .bopt{display:block;width:100%;text-align:left;padding:13px 16px;background:#fff;border:1px solid #ddd9cf;border-radius:10px;font-size:14px;font-weight:500;color:#1a1a18;cursor:pointer;transition:background .12s,border-color .12s;-webkit-tap-highlight-color:transparent;}
+  .bopt:hover,.bopt:active{background:#f4f3ef;border-color:#bbb;}
+  .bopt.syes{border-color:#1a6b4a;color:#1a6b4a;}
+  .bopt.syes:hover{background:#edf7f2;}
+  .bopt.sno{border-color:#c0392b;color:#c0392b;}
+  .bopt.sno:hover{background:#fdf0ee;}
+  .bopt-hint{font-size:11px;font-weight:400;color:#999;display:block;margin-top:2px;}
+  .bopt.syes .bopt-hint{color:#5aaa7a;}
+  .bopt.sno .bopt-hint{color:#e08070;}
+
+  .rcard{background:#fff;border:1px solid #e0ddd6;border-radius:14px;padding:22px;animation:fi .25s ease;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+  .rtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .rcode{font-size:26px;font-weight:700;line-height:1.1;}
+  .rname{font-size:13px;color:#666;margin-top:3px;}
+  .rbadge{font-size:11px;font-weight:600;padding:4px 11px;border-radius:5px;white-space:nowrap;flex-shrink:0;align-self:flex-start;}
+  .rsumm{font-size:13px;line-height:1.7;padding:12px 14px;border-radius:8px;background:#f7f6f2;margin-bottom:16px;}
+  .slbl{font-size:11px;font-weight:600;color:#999;letter-spacing:.05em;text-transform:uppercase;margin:14px 0 6px;}
+  .dlist{list-style:none;padding:0;}
+  .dlist li{font-size:13px;color:#444;padding:7px 0;border-bottom:1px solid #f0ede7;line-height:1.55;display:flex;gap:8px;align-items:baseline;}
+  .dlist li::before{content:"→";color:#bbb;flex-shrink:0;font-size:12px;}
+  .dlist li:last-child{border-bottom:none;}
+  .rfooter{display:flex;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #f0ede7;flex-wrap:wrap;}
+  .bsm{padding:9px 14px;background:#fff;border:1px solid #ddd9cf;border-radius:8px;font-size:13px;font-weight:500;color:#555;cursor:pointer;display:flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent;}
+  .bsm:hover{background:#f4f3ef;}
+  .bsm svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+  .bsm.primary{background:#1a6b4a;color:#fff;border-color:#1a6b4a;}
+  .bsm.primary:hover{background:#15573c;}
+
+  /* color variants */
+  .c-green .rcode{color:#1a6b4a;} .c-green .rbadge{background:#d4ede4;color:#1a6b4a;} .c-green .rcard{border-top:3px solid #1a6b4a;}
+  .c-blue .rcode{color:#185fa5;} .c-blue .rbadge{background:#d6e8f8;color:#185fa5;} .c-blue .rcard{border-top:3px solid #185fa5;}
+  .c-amber .rcode{color:#854f0b;} .c-amber .rbadge{background:#faeeda;color:#854f0b;} .c-amber .rcard{border-top:3px solid #f0b429;}
+  .c-red .rcode{color:#c0392b;} .c-red .rbadge{background:#fde8e6;color:#c0392b;} .c-red .rcard{border-top:3px solid #c0392b;}
+
+  .result-wrap{animation:fi .25s ease;}
+
+  footer{text-align:center;font-size:11px;color:#aaa;margin-top:28px;padding-top:16px;border-top:1px solid #e0ddd6;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hdr">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2L12 6M12 18L12 22M4.93 4.93L7.76 7.76M16.24 16.24L19.07 19.07M2 12L6 12M18 12L22 12M4.93 19.07L7.76 16.24M16.24 7.76L19.07 4.93"/></svg>
+    </div>
+    <div class="hdr-t">Toma de decisiones en cirugía mucogingival</div>
+    <div class="hdr-s">Basado en: Stefanini et al. — Periodontology 2000, Vol. 77, 2018, 54–64</div>
+  </div>
+
+  <div id="app"></div>
+
+  <footer>Desarrollado por <strong style="color:#1a6b4a;">@dr.lahuerta</strong><br>© 2018 John Wiley &amp; Sons A/S · Periodontics 2000 · Solo para uso clínico educativo</footer>
+</div>
+
+<script>
+var S={
+  nccl:{node:'Nodo 1',q:'¿Existen lesiones cervicales no cariosas (LCNC) asociadas a la recesión?',
+    info:'Las LCNC se definen como pérdida de tejido duro en el tercio cervical del diente que puede ocasionar la pérdida del límite amelocementario (LAC), referencia anatómica clave para evaluar el nivel máximo de cubrimiento radicular (MRC).',
+    type:'yn',
+    yes:{next:'ical',note:'<strong>LCNC presente:</strong> realizar restauración composite al nivel máximo de cubrimiento radicular (MRC) previamente a la cirugía.'},
+    no:{next:'ical'}},
+  ical:{node:'Nodo 2',q:'¿Existe pérdida del nivel de inserción clínico interproximal (NICi)?',
+    info:'La pérdida de NICi es el principal factor pronóstico para la predictibilidad del cubrimiento radicular. Con NICi perdido ≤ 3 mm, el cubrimiento radicular completo puede lograrse en el 80 % de los casos con CAF+ITC (Cairo et al. 2012, 2015).',
+    type:'yn',
+    yes:{next:'soft'},no:{next:'buccal'}},
+  soft:{node:'Nodo 2bis',q:'¿Se asocia también a pérdida de tejido blando interproximal?',
+    info:'La MCAT demostró una mejora del 59 % en la distancia papila–punto de contacto a 1 año en presencia de pérdida de tejido blando. La CTGW logra mejoras simultáneas en tejido blando y óseo interproximal (Zucchelli et al. 2014).',
+    type:'yn',
+    yes:{next:'singmult'},no:{next:'r_caf_ctg'}},
+  singmult:{node:'Nodo 2bis',q:'¿Cuántas recesiones se van a tratar?',
+    info:'La CTGW está diseñada para recesiones únicas con pérdida de NICi y tejido blando interproximal. La MCAT es más adecuada para el tratamiento de recesiones múltiples adyacentes con la misma condición clínica.',
+    type:'ch',
+    choices:[{label:'Recesión única o aislada',hint:'→ Técnica de pared de ITC (CTGW)',next:'r_ctgw'},{label:'Recesiones múltiples adyacentes',hint:'→ Túnel de avance coronal modificado (MCAT)',next:'r_mcat_2'}]},
+  buccal:{node:'Nodo 3',q:'¿Existe malposición vestibular de la/s raíz/raíces?',
+    info:'La proclinación dentaria más allá del hueso cortical genera condiciones mucogingivales deficientes que hacen el cubrimiento radicular impredecible. El reposicionamiento ortodóncico aumenta la dimensión del tejido queratinizado apical y lateral a la exposición (Zucchelli et al. 2012).',
+    type:'yn',
+    yes:{next:'ortho'},no:{next:'kt'}},
+  ortho:{node:'Nodo 3',q:'¿Es viable el reposicionamiento ortodóncico previo a la cirugía?',
+    info:'El tratamiento ortodóncico previo mejora significativamente el pronóstico. Si no es posible por razones anatómicas (dimensión buco-lingual ósea limitada) o por rechazo del paciente, el CAF+ITC con extirpación del tejido submucoso labial es la alternativa, aunque con pronóstico reservado.',
+    type:'yn',
+    yes:{next:'kt',note:'<strong>Malposición vestibular:</strong> realizar tratamiento ortodóncico previo a la cirugía. Una vez corregida la malposición, seleccionar técnica según la altura de TQ basal (Nodo 4).'},
+    no:{next:'r_caf_ctg_b'}},
+  kt:{node:'Nodo 4',q:'¿Cuál es la altura del tejido queratinizado (TQ) apical a la exposición radicular?',
+    info:'La cantidad de TQ apical determina la estabilidad del margen gingival tras el desplazamiento coronal y la capacidad del paciente para el control de placa. Con TQ > 2 mm disponibles, el tejido se adapta bien a la convexidad coronaria y puede resistir la inflamación posquirúrgica.',
+    type:'ch',
+    choices:[{label:'TQ ≤ 1 mm',hint:'Técnica con injerto obligado',next:'r_caf_ctg_mcat'},{label:'TQ > 1 mm y ≤ 2 mm',hint:'Evaluar grosor gingival (Nodo 4bis)',next:'gt'},{label:'TQ > 2 mm',hint:'Colgajo avanzado solo',next:'r_caf'}]},
+  gt:{node:'Nodo 4bis',q:'¿Cuál es el grosor gingival (GG) apical a la exposición radicular?',
+    info:'Con TQ entre 1–2 mm, el grosor gingival es el parámetro determinante. Un ECA (Cairo et al. 2016, n=32) demostró que sitios con GG ≤ 0.8 mm obtienen mejores resultados con CAF+ITC en cubrimiento radicular completo y reducción de la recesión.',
+    type:'ch',
+    choices:[{label:'GG < 1 mm',hint:'Añadir injerto de tejido conectivo',next:'r_caf_ctg'},{label:'GG ≥ 1 mm',hint:'CAF es suficiente',next:'r_caf'}]}
+};
+
+var R={
+  r_caf:{code:'CAF',name:'Colgajo de avance coronal',c:'green',
+    summ:'Primera elección con TQ apical > 2 mm, o con TQ 1–2 mm y grosor gingival ≥ 1 mm. Proporciona los mejores resultados estéticos con integración óptima de color y textura con los tejidos adyacentes.',
+    det:['Incisiones horizontales biseladas (3 mm) mesial y distal, a distancia desde la papila = profundidad recesión + 1 mm','Elevación con abordaje desdoblado–completo–desdoblado; exposición de 3 mm de hueso apical a la dehiscencia','Des-epitelización de papilas anatómicas para crear lecho de tejido conectivo receptor','Sutura en suspensión para adaptación precisa sobre la convexidad coronaria','Aplicable para recesiones únicas (colgajo trapezoidal) y múltiples (incisión submarginal extendida)'],
+    contra:['Ausencia o mínimo TQ apical (≤ 1 mm)','Pérdida de NICi','Hendidura gingival hacia mucosa alveolar o frenillo de alta inserción','Pérdida estructural radicular profunda o raíz con desplazamiento vestibular']},
+  r_caf_ctg:{code:'CAF + ITC',name:'Colgajo de avance coronal con injerto de tejido conectivo',c:'blue',
+    summ:'Indicado cuando el TQ es insuficiente (1–2 mm con GG < 1 mm, o ≤ 1 mm), o cuando existe pérdida de NICi sin pérdida de tejido blando. El ITC estabiliza el colgajo y mejora significativamente el mantenimiento a largo plazo.',
+    det:['El ITC subepitelial actúa como estabilizador del colgajo, aumentando la predictibilidad del cubrimiento','Injertos de dimensión reducida (≤ 1 mm grosor, ≤ 4 mm altura) mejoran la cobertura y la estética','El ITC no debe alcanzar la cresta ósea vestibular para evitar dehiscencias antiestéticas','Mejor mantenimiento a largo plazo respecto al CAF solo (Pini-Prato et al. 2012; Zucchelli et al. 2014)','Aplicable a recesiones únicas y múltiples'],
+    contra:['Injertos de gran tamaño comprometen el intercambio vascular → mayor riesgo de dehiscencia del colgajo','Mayor morbilidad en el sitio donante palatino respecto al CAF solo']},
+  r_caf_ctg_b:{code:'CAF + ITC',name:'CAF + ITC con extirpación de tejido submucoso labial',c:'amber',
+    summ:'Opción de rescate cuando la malposición vestibular no puede corregirse ortodóncicamente. Pronóstico reservado. La exposición antiestética del injerto es altamente probable. Informar al paciente antes del tratamiento.',
+    det:['Realizar con extirpación del tejido submucoso labial para mejorar predictibilidad','La exposición antiestética del injerto es altamente probable en estos casos','Informar al paciente del pronóstico reservado previamente','Siempre que sea posible, tratar ortodóncicamente antes de la cirugía'],
+    contra:['Exposición de injerto altamente probable','Cubrimiento radicular completo impredecible','Resultado estético potencialmente comprometido por la malposición no corregida']},
+  r_caf_ctg_mcat:{code:'CAF+ITC / MCAT',name:'Colgajo de avance coronal con ITC o técnica de túnel modificado',c:'blue',
+    summ:'Con TQ apical ≤ 1 mm, ambas técnicas son de primera elección. El CAF+ITC aplica a recesiones únicas y múltiples; la MCAT se prefiere especialmente para recesiones múltiples adyacentes. La exposición del injerto es probable con ambas.',
+    det:['El ITC denso y rico en colágeno mejora la estabilidad y previene la retracción posquirúrgica','La escasa altura de TQ basal hace probable la exposición del injerto con ambas técnicas','CAF + ITC: primera opción para recesiones únicas; también válida para múltiples','MCAT: especialmente indicado para recesiones múltiples adyacentes en el mismo cuadrante'],
+    contra:['Exposición del injerto probable dada la escasa altura de TQ basal','MCAT requiere instrumental especializado (elevadores de túnel de Stoma) y mayor complejidad técnica']},
+  r_ctgw:{code:'CTGW',name:'Técnica de pared de injerto de tejido conectivo',c:'red',
+    summ:'Primera elección para recesiones únicas con pérdida de NICi y pérdida de tejido blando interproximal. Descrita por Zucchelli et al. (2014). Logra cubrimiento radicular con mejora simultánea del tejido blando y óseo interproximal.',
+    det:['Combina diseño de CAF con la técnica simplificada de preservación de papila (Cortellini & Tonetti)','El ITC se sutura en la base de las papilas anatómicas de los dientes vecinos al defecto óseo','El ITC actúa como pared de tejido blando sobre los componentes supraalveolar e infraalveolar del defecto','Cierre primario del espacio interproximal con sutura en colchonero horizontal basal'],
+    contra:['No indicada para recesiones múltiples adyacentes (en ese caso, usar MCAT)','Mayor complejidad quirúrgica que el CAF convencional']},
+  r_mcat_2:{code:'MCAT',name:'Técnica de túnel de avance coronal modificado',c:'blue',
+    summ:'Primera elección para recesiones múltiples adyacentes con pérdida de NICi y pérdida de tejido blando interproximal. Demostró mejora del 59 % en la distancia papila–punto de contacto a 1 año (Aroca et al. 2010).',
+    det:['Incisiones intrasurculares y elevación con elevadores de túnel especializados (Stoma, Tuttlingen)','El colgajo se extiende más allá de la UMG y bajo cada papila para movilización coronal sin tensión','Corte de haces de colágeno remanentes con cureta de Gracey hasta obtener desplazamiento coronal pasivo','ITC insertado bajo el colgajo tunelizado y traccionado lateralmente con suturas en colchonero','Colgajo posicionado coronalmente con suturas suspendidas sobre puntos de contacto esplintados con stops de composite'],
+    contra:['No indicada para recesión única aislada (en ese caso, usar CTGW)','Requiere instrumental específico (elevadores de túnel de Stoma)','Mayor complejidad técnica respecto al CAF+ITC convencional']}
+};
+
+var ORD=['nccl','ical','soft','singmult','buccal','ortho','kt','gt'];
+var LBL={nccl:'Nodo 1',ical:'Nodo 2',soft:'Nodo 2bis',singmult:'Nodo 2bis',buccal:'Nodo 3',ortho:'Nodo 3',kt:'Nodo 4',gt:'Nodo 4bis'};
+var stk=[],cur='nccl',notes=[];
+
+function render(){
+  var app=document.getElementById('app');
+  var isR=cur.startsWith('r_');
+  var vis=new Set(stk.map(function(s){return s.id;}));
+  var out='';
+
+  if(!isR){
+    var dts=ORD.map(function(n){
+      var v=vis.has(n),a=n===cur;
+      return '<div class="dot'+(a?' active':v?' done':'')+'"></div>';
+    }).join('');
+    out+='<div class="nav">';
+    if(stk.length){
+      out+='<button class="nbk" id="bb"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Paso anterior</button>';
+    }else{out+='<span></span>';}
+    out+='<div class="dots">'+dts+'</div></div>';
+  }
+
+  if(stk.length){
+    var cr=stk.map(function(s){return '<span class="crumb">'+LBL[s.id]+'</span>';}).join('');
+    var cc=!isR?'<span class="crumb cur">'+LBL[cur]+'</span>':'';
+    out+='<div class="path">'+cr+cc+'</div>';
+  }
+
+  notes.forEach(function(n){out+='<div class="note">'+n+'</div>';});
+
+  if(isR){
+    var r=R[cur];
+    out+='<div class="result-wrap"><div class="c-'+r.c+'">';
+    out+='<div class="rcard">';
+    out+='<div class="rtop"><div><div class="rcode">'+r.code+'</div><div class="rname">'+r.name+'</div></div>';
+    out+='<span class="rbadge">Técnica recomendada</span></div>';
+    out+='<div class="rsumm">'+r.summ+'</div>';
+    out+='<div class="slbl">Aspectos técnicos clave</div>';
+    out+='<ul class="dlist">'+r.det.map(function(d){return '<li><span>'+d+'</span></li>';}).join('')+'</ul>';
+    out+='<div class="slbl">Limitaciones y consideraciones</div>';
+    out+='<ul class="dlist">'+r.contra.map(function(d){return '<li><span>'+d+'</span></li>';}).join('')+'</ul>';
+    out+='<div class="rfooter">';
+    out+='<button class="bsm primary" id="br"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>Nuevo caso</button>';
+    if(stk.length)out+='<button class="bsm" id="bb"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Modificar respuesta</button>';
+    out+='</div></div></div></div>';
+  }else{
+    var step=S[cur];
+    out+='<div class="card"><span class="nbadge">'+step.node+'</span>';
+    out+='<div class="qtext">'+step.q+'</div>';
+    out+='<div class="qinfo">'+step.info+'</div>';
+    out+='<div class="choices">';
+    if(step.type==='yn'){
+      out+='<button class="bopt syes" data-next="'+step.yes.next+'" data-note="'+(step.yes.note?encodeURIComponent(step.yes.note):'')+'">Sí</button>';
+      out+='<button class="bopt sno" data-next="'+step.no.next+'" data-note="'+(step.no.note?encodeURIComponent(step.no.note):'')+'">No</button>';
+    }else{
+      step.choices.forEach(function(ch){
+        out+='<button class="bopt" data-next="'+ch.next+'" data-note="">'+ch.label;
+        if(ch.hint)out+='<span class="bopt-hint">'+ch.hint+'</span>';
+        out+='</button>';
+      });
+    }
+    out+='</div></div>';
+  }
+
+  app.innerHTML=out;
+
+  app.querySelectorAll('[data-next]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var nxt=btn.dataset.next,nt=btn.dataset.note?decodeURIComponent(btn.dataset.note):'';
+      stk.push({id:cur,note:nt||null});
+      if(nt)notes.push(nt);
+      cur=nxt;
+      window.scrollTo({top:0,behavior:'smooth'});
+      render();
+    });
+  });
+
+  var bb=app.querySelector('#bb');
+  if(bb)bb.addEventListener('click',function(){
+    if(stk.length){
+      var p=stk.pop();
+      if(p.note){var i=notes.lastIndexOf(p.note);if(i!==-1)notes.splice(i,1);}
+      cur=p.id;
+      window.scrollTo({top:0,behavior:'smooth'});
+      render();
+    }
+  });
+
+  var brr=app.querySelector('#br');
+  if(brr)brr.addEventListener('click',function(){stk=[];cur='nccl';notes=[];window.scrollTo({top:0,behavior:'smooth'});render();});
+}
+
+render();
+</script>
+</body>
+</html>
